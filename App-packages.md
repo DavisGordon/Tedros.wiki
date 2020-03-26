@@ -1,3 +1,8 @@
+# Packages structure for a new app project. 
+
+In this example we are using the Global Brasil app with the person module an app can have many modules and which module will have this some structure.
+
+
 | Package | Description |
 |:---       |:---     |
 |com.tedros.global.brasil.module.pessoa|package with the class that inherits from TModule responsible for initializing the view|
