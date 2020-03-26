@@ -1,6 +1,10 @@
 # The App Start package
 
-This package contains the **AppStart** class which implements **ITApplication**.
+For each app project has one start package.
+
+Example: com.tedros.global.brasil.start
+
+This package contains the **AppStart** class which implements **[ITApplication](https://davisgordon.github.io/Tedros/javadoc/com/tedros/core/context/ITApplication.html)**.
 
 The **TedrosContext** will scan all class annotated with _@TApplication_ at Tedros start phase and delegate then to the **TedrosAppManager**.
 
