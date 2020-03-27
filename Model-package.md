@@ -1,13 +1,15 @@
+# App model package
 
-
-
+This package contais all model view class of the module.
+A model view class wraps an entity to build the view and bind the fields of the screen to the entity property.
+The fields of the entity class and model view class must have the same name to the bind works and correspondent types too.
 
 ```java
 /**
  * The person model view
  * 
- * An entity model view class wraps an entity and is responsable 
- * for descript how the crud view and the fields must be build and exposed.
+ * An entity model view class wraps an entity. 
+ * This type describe how the view and the fields must be build and exposed.
  * 
  * @author Davis Gordon
  * */
