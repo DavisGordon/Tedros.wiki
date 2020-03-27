@@ -1,8 +1,19 @@
 # App model package
 
 This package contais all model view class of the module.
-A model view class wraps an entity to build the view and bind the fields of the screen to the entity property.
+
+A model view class wraps a model to build the view and bind the fields of the screen to the model properties.
+
+### To understand the concepts of model, entity, model view and entity model view:
+
+* model is a not persistent pojo class and must inherit ITModel
+* entity is a persistent class and must inherit TEntity
+* model view class is a model wrapper to build a view without persistence behavior and must inherit TModelView
+* entity model view is a entity wrapper to build a view with persistence behavior and must inherit TEntityModelView
+
 The fields of the entity class and model view class must have the same name to the bind works and correspondent types too.
+
+List of compatible types between a model and a model view class. 
 
 ```java
 /**
