@@ -1,0 +1,239 @@
+
+
+
+
+```java
+/**
+ * The person model view
+ * 
+ * An entity model view class wraps an entity and is responsable 
+ * for descript how the crud view and the fields must be build and exposed.
+ * 
+ * @author Davis Gordon
+ * */
+@TFormReaderHtml
+@TForm(name = "#{form.person.title}", showBreadcrumBar=true)
+@TEntityProcess(process = TPessoaProcess.class, entity=Pessoa.class)
+@TPresenter(type = TDynaPresenter.class,
+	behavior = @TBehavior(type = TMainCrudViewWithListViewBehavior.class), 
+	decorator = @TDecorator(type = TMainCrudViewWithListViewDecorator.class, 
+	viewTitle="#{view.person.name}", listTitle="#{label.select}"))
+@TSecurity(id="T_APP_GLOBAL_BRASIL_CAP_PESSOA_PESSOA_FORM", 
+	appName = "#{app.name}", moduleName = "#{label.person}", viewName = "#{view.person.name}",
+	allowedAccesses={TAuthorizationType.VIEW_ACCESS, TAuthorizationType.EDIT, TAuthorizationType.READ, 
+			TAuthorizationType.SAVE, TAuthorizationType.DELETE, TAuthorizationType.NEW})
+
+public class PessoaModelView extends TEntityModelView<Pessoa>{
+	
+	private SimpleLongProperty id;
+	
+	/**
+	 * A description for the title and the field box
+	 * */
+	@TTextReaderHtml(text="#{form.person.title}", 
+	   htmlTemplateForControlValue="<h2 id='"+THtmlConstant.ID+"' name='"+THtmlConstant.NAME+"' 
+           style='"+THtmlConstant.STYLE+"'>"+THtmlConstant.CONTENT+"</h2>",
+           cssForControlValue="width:100%; padding:8px; background-color: "+TStyleParameter.PANEL_BACKGROUND_COLOR+";",
+	   cssForHtmlBox="", cssForContentValue="")
+	@TFieldBox(alignment=Pos.CENTER_LEFT, 
+           node=@TNode(id="t-form", effect=@TEffect(dropShadow=@TDropShadow, parse=true), parse = true))
+	@TText(	text="#{form.person.title}", font=@TFont(size=22), textAlignment=TextAlignment.LEFT, 
+	   node=@TNode(id="t-form-title-text", parse = true))
+	private SimpleStringProperty textoCadastro;
+	
+	/**
+	 * A text input description for the person name and a horizontal box with name, last name and nick name
+	 * */
+	@TReaderHtml
+	@TLabel(text="#{label.name}")
+	@TTextField(maxLength=60, required = true, 
+           textInputControl=@TTextInputControl(promptText="#{label.name}", parse = true), 
+	   control=@TControl(tooltip="#{label.name}", parse = true))
+	@THBox(	pane=@TPane(children={"nome","sobreNome","apelido"}), spacing=10, fillHeight=true, 
+	   hgrow=@THGrow(priority={@TPriority(field="nome", priority=Priority.ALWAYS), 
+			   	   @TPriority(field="sobreNome", priority=Priority.ALWAYS),
+			   	   @TPriority(field="apelido", priority=Priority.ALWAYS) }))
+	private SimpleStringProperty nome;
+	
+	/**
+	 * A text input description for the person last name
+	 * */
+	@TReaderHtml
+	@TLabel(text="#{label.lastname}")
+	@TTextField(maxLength=60)
+	private SimpleStringProperty sobreNome;
+	
+	/**
+	 * A text input description for the person nick name
+	 * */
+	@TReaderHtml
+	@TLabel(text="#{label.nickname}")
+	@TTextField(maxLength=60)
+	private SimpleStringProperty apelido;
+	
+	/**
+	 * A text input description for the person occupation
+	 * */
+	@TReaderHtml
+	@TLabel(text="#{label.occupation}")
+	@TTextField(maxLength=80)
+	private SimpleStringProperty profissao;
+	
+	/**
+	 * A date input description for the person birth date and a horizontal box with birth date and sex
+	 * */
+	@TReaderHtml
+	@TLabel(text="#{label.birthdate}")
+	@TDatePickerField(required = false)
+	@THBox(pane=@TPane(children={"dataNascimento","sexo"}), spacing=10, fillHeight=true, 
+	   hgrow=@THGrow(priority={@TPriority(field="dataNascimento", priority=Priority.ALWAYS), 
+	   			   @TPriority(field="sexo", priority=Priority.ALWAYS)}))
+	private SimpleObjectProperty<Date> dataNascimento;
+	
+	/**
+	 * A radio group description for the person sex
+	 * */
+	@TReaderHtml(codeValues={@TCodeValue(code = "F", value = "#{label.female}"), 
+                                 @TCodeValue(code = "M", value = "#{label.male}")})
+	@TLabel(text="#{label.sex}")
+	@THorizontalRadioGroup(required=true, spacing=4, 
+	       radioButtons={@TRadioButtonField(text = "#{label.female}", userData = "F"), 
+			     @TRadioButtonField(text = "#{label.male}", userData = "M")})
+	private SimpleStringProperty sexo;
+	
+	/**
+	 * A text area input description for the person observation
+	 * */
+	@TReaderHtml
+	@TLabel(text="#{label.observation}")
+	@TTextAreaField(control=@TControl(prefWidth=250, prefHeight=50, parse = true), maxLength=400, prefRowCount=4)
+	private SimpleStringProperty observacao;
+	
+	/**
+	 * A description for the personal additional data sub title and the field box
+	 * */
+	@TTextReaderHtml(text="#{label.additionaldata}", 
+	    htmlTemplateForControlValue="<h2 style='"+THtmlConstant.STYLE+"'>"+THtmlConstant.CONTENT+"</h2>",
+	    cssForControlValue="width:100%; padding:8px; background-color: "+TStyleParameter.PANEL_BACKGROUND_COLOR+";",
+	    cssForHtmlBox="", cssForContentValue="")
+	@TFieldBox(alignment=Pos.CENTER_LEFT, node=@TNode(id="t-form", parse = true))
+	@TText(	text="#{label.additionaldata}", font=@TFont(size=22), textAlignment=TextAlignment.LEFT, 
+	    node=@TNode(id="t-form-title-text", parse = true))
+	private SimpleStringProperty textoDetail;
+	
+	/**
+	 * A description to build a tab pane with detail views to edit 
+         * the collections of person documents, contacts and address.
+	 * */
+	@TDetailReaderHtml(label=@TLabel(text="#{label.document}"), 
+			   entityClass=Documento.class, 
+			   modelViewClass=DocumentoModelView.class)
+	@TTabPane(tabs = {@TTab(text = "#{label.documents}", closable=false,
+				content = @TContent(detailView=@TDetailView(field="documentos", 
+                                                                            formTitle="#{label.document}", 
+									    listTitle = "#{label.document}",
+                                                                            propertyType=ITObservableList.class, 
+	                                                                    entityClass=Documento.class, 
+                                                                  entityModelViewClass=DocumentoModelView.class))),
+			  @TTab(text = "#{label.contacts}", closable=false, 
+				content = @TContent(detailView=@TDetailView(field="contatos", 
+                                                                            formTitle="#{label.contact}", 				  												 
+                                                                            listTitle = "#{label.contacts}", 
+                                                                            propertyType=ITObservableList.class, 		  													 
+                                                                            entityClass=Contato.class, 
+                                                                  entityModelViewClass=ContatoModelView.class))),
+			  @TTab(text = "#{label.address}", closable=false, 
+				content = @TContent(detailView=@TDetailView(field="enderecos", 
+                                                                            formTitle="#{label.address}", 															 
+                                                                            listTitle = "Endereco", 
+                                                                            propertyType=ITObservableList.class, 															 
+                                                                            entityClass=Endereco.class, 
+                                                                 entityModelViewClass=EnderecoModelView.class)))})
+	@TModelViewCollectionType(entityClass=Documento.class, modelViewClass=DocumentoModelView.class)
+	private ITObservableList<DocumentoModelView> documentos;
+	
+	@TDetailReaderHtml(label=@TLabel(text="#{label.contacts}"), 
+             entityClass=Contato.class, modelViewClass=ContatoModelView.class)
+	@TModelViewCollectionType(entityClass=Contato.class, modelViewClass=ContatoModelView.class)
+	private ITObservableList<ContatoModelView> contatos;
+	
+	@TDetailReaderHtml(label=@TLabel(text="#{label.address}"), 
+             entityClass=Endereco.class, modelViewClass=EnderecoModelView.class)
+	@TModelViewCollectionType(entityClass=Endereco.class, modelViewClass=EnderecoModelView.class)
+	private ITObservableList<EnderecoModelView> enderecos;
+	
+	/* Used to test if the listener was removed after been used, 
+           need to remove comment in the line 365 at TListenerHelp  
+	 * 
+	@TIgnoreField
+	private Timeline tl;
+	
+	@TIgnoreField
+	private EventHandler<ActionEvent> eh;
+	*/
+	public PessoaModelView(Pessoa entidade) {
+		super(entidade);
+		/* Used to test if the listener was removed after been used, 
+                   need to remove comment in the line 365 at TListenerHelp 
+		eh = new EventHandler<ActionEvent>() {
+            public void handle(ActionEvent t) {
+            	nome.setValue(UUID.randomUUID().toString());
+            	//textoCadastro.setValue(RandomStringUtils.randomAlphanumeric(10));
+            	documentos.add(new DocumentoModelView(new Documento(RandomStringUtils.randomAlphanumeric(6), "1")));		
+            }
+        };
+		
+		tl = TimelineBuilder.create().keyFrames(
+	            new KeyFrame(Duration.millis(10000), eh))
+	        .cycleCount(Animation.INDEFINITE)
+	        .build();
+		
+		tl.play();*/
+	}
+	
+	@Override
+	public void removeAllListener() {
+		super.removeAllListener();
+	}
+	
+	public PessoaModelView() {
+		super(new Pessoa());
+	}
+	
+	public  PessoaModelView getNewInstance(){
+		return new PessoaModelView(new Pessoa());
+	}
+	
+	@Override
+	public String toString() {
+		return (getNome()!=null)? getNome().getValue() : "";	
+	}
+		
+	@Override
+	public int hashCode() {
+		return reflectionHashCode(this, null);
+	}
+	
+	@Override
+	public boolean equals(Object obj) {
+		
+		if(obj == null || !(obj instanceof PessoaModelView))
+			return false;
+		
+		PessoaModelView p = (PessoaModelView) obj;
+		
+		if(getId()!=null && getId().getValue()!=null &&  p.getId()!=null && p.getId().getValue()!=null){
+			if(!(getId().getValue().equals(Long.valueOf(0)) && p.getId().getValue().equals(Long.valueOf(0))))
+				return getId().getValue().equals(p.getId().getValue());
+		}	
+		
+		if(getNome()!=null && getNome().getValue()!=null &&  p.getNome()!=null && p.getNome().getValue()!=null)
+			return getNome().getValue().equals(p.getNome().getValue());
+		
+		return false;
+	}
+
+	// Getters and Setters
+}
+
+```
