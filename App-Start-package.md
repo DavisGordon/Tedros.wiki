@@ -29,3 +29,6 @@ public class AppStart implements ITApplication {
 	}	
 }
 ```
+
+* **[@TResourceBundle](https://davisgordon.github.io/Tedros/javadoc/com/tedros/core/annotation/TResourceBundle.html)** define the properties file name to be used for the app labels and text internationalized.
+* **[@TSecurity](https://davisgordon.github.io/Tedros/javadoc/com/tedros/core/annotation/security/TSecurity.html)** security definitions to be allowed by the user.
