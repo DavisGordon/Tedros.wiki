@@ -2,9 +2,10 @@
 
 This package contais all model view class of the module.
 
-A model view class wraps a model to build the view and bind the fields of the screen to the model properties.
+A model view class wraps a model to build a screen and bind their fields with the properties in the model.
 
-### To understand the concepts of model, entity, model view and entity model view:
+
+### To understand the concepts:
 
 * model is a not persistent pojo class and must inherit ITModel
 * entity is a persistent class and must inherit TEntity
