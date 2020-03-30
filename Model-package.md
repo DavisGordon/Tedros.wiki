@@ -16,6 +16,78 @@ The fields of the entity class and model view class must have the same name to t
 
 List of compatible types between a model and a model view class. 
 
+Building a model view example:
+
+Create a model:
+
+### Login.class
+
+```java
+public class Login implements ITModel {
+
+	private String user;
+	private String password;
+	private String language;
+	
+	private TProfile profile;
+
+        // Getters and Setters
+}
+```
+Build the model view with the same fields of the model, we can ignore some fields with @TIgnoreField or omitting it. 
+Take a look at the properties types  the diference is here int the model we use the standard java types and on the model view class we use javafx properties types, see the list above with compatible types between then.
+
+### LoginModelView.class
+
+```java
+
+@TPresenter(modelClass=Login.class, behavior=@TBehavior(type=LoginBehavior.class), 
+	decorator=@TDecorator(type=LoginDecorator.class, saveButtonText="#{tedros.validateUser}", viewTitle="#{tedros.login.view.title}"), 
+	type = TDynaPresenter.class)
+@TEntityProcess(entity=TUser.class, process=TUserProcess.class)
+public class LoginModelView extends TModelView<Login> {
+	
+	private SimpleLongProperty id;
+	
+	@TFieldBox(alignment=Pos.CENTER_LEFT, node=@TNode(id="t-form", effect=@TEffect(dropShadow=@TDropShadow, parse = true), parse = true))
+	@TText(text="#{tedros.login.form.title}", font=@TFont(size=22), 
+		textAlignment=TextAlignment.LEFT, node=@TNode(id="t-form-title-text", parse = true))
+	private SimpleStringProperty title;
+	
+	@TLabel(text = "#{tedros.login.user}")
+	@TTextField(required=true)
+	private SimpleStringProperty user;
+	
+	@TLabel(text = "#{tedros.login.password}")
+	@TPasswordField(required=true)
+	private SimpleStringProperty password;
+	
+	@TLabel(text = "#{tedros.language}")
+	@TComboBoxField(items=LanguageBuilder.class, required=true)
+	private SimpleStringProperty language;
+	
+	@TFieldBox(alignment=Pos.CENTER_LEFT, node=@TNode(id="t-form", effect=@TEffect(dropShadow=@TDropShadow, parse = true), parse = true))
+	@TText(text="#{tedros.profileText}", font=@TFont(size=14), wrappingWidth=400, 
+		textAlignment=TextAlignment.LEFT, node=@TNode(id="t-form-title-text", parse = true))
+	private SimpleStringProperty profileText;
+	
+	@TLabel(text = "#{tedros.profile}")
+	@TComboBoxField(firstItemTex="#{tedros.select}",
+		node=@TNode(disable=true, parse=true))
+	private SimpleObjectProperty<TProfileModelView> profile;
+	
+	public LoginModelView() {
+		super(new Login());
+	}
+	
+	public LoginModelView(Login model) {
+		super(model);
+	} 
+}
+
+``` 
+
+
 ```java
 /**
  * The person model view
