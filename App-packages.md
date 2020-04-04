@@ -1,6 +1,6 @@
 # Packages structure for a new app project. 
 
-In this example we are using the Global Brasil app with the person module an app can have many modules and which module will have this some structure.
+In this example we are using the Global Brasil app with the person module an app can have many modules and which module will have this same structure.
 
 
 | Package | Description |
